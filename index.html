@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Falllinie</title>
+<meta name="claude:search" content="Falllinie ist ein 3D-Browserspiel: Downhill-Mountainbike vom verschneiten Gipfel bis zum Sprung in den See. Man fährt prozedural erzeugte Strecken, landet Salti, Drehungen und Whips, läutet Kuhglocken und wählt an Hütten zwischen Wagnis und Rast. Alpine Optik mit gelben Wanderwegweisern, WebGPU, Freeride-Bike-Spiel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&display=swap">
+<style>
+:root{--y:#ffc800;--k:#17181c;--r:#d8342c;--w:#fff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#d9a77a;color:var(--w);font:500 16px/1.4 Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+h1,h2,.d{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;line-height:1;margin:0}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button,input{font:700 21px/1 'Barlow Condensed','Arial Narrow',sans-serif;color:inherit;border:0;min-height:44px}
+button{cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.panel{position:fixed;inset:0;display:none;overflow:auto;padding:clamp(16px,4vw,56px)}
+[data-s=menu] #menu,[data-s=pause] #pause,[data-s=end] #end,[data-s=fail] #fail{display:flex}
+/* Wegweiser: gelbe Tafeln mit Spitze an einer Holzstange */
+.post{position:relative;margin:auto 0;width:min(430px,100%);min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.post::before{content:"";position:absolute;left:44px;top:-60px;bottom:-900px;width:18px;background:linear-gradient(90deg,#5a3a22,#8f6440 45%,#4c301c);z-index:-1}
+.sign{background:var(--y);color:var(--k);padding:14px 52px 14px 22px;clip-path:polygon(0 0,calc(100% - 30px) 0,100% 50%,calc(100% - 30px) 100%,0 100%);text-align:left;width:100%}
+.sign h1{font-size:clamp(58px,11vw,86px);letter-spacing:-.01em;line-height:.86}
+.sign p{margin:8px 0 0;font-weight:600}
+button.sign{font-size:27px;min-height:62px;transition:transform .15s,background .15s}button.sign:hover{transform:translateX(8px);background:#ffd840}
+button.sign small{display:block;font:600 15px/1.3 Barlow,sans-serif;margin-top:4px}
+.sign.red{background:var(--r);color:#fff}button.red:hover{background:#ea4a40}.sign.wh{background:#fff}button.wh:hover{background:#fff}
+#own{display:flex;padding-block:9px;gap:8px;align-items:center}#own input{flex:1;min-width:0;background:#f3efe6;padding:0 12px;border-radius:3px;font:600 16px Barlow,sans-serif}#own button{background:var(--k);color:#fff;padding:0 16px;border-radius:3px}
+.keys{background:rgba(23,24,28,.86);padding:14px 20px;display:grid;grid-template-columns:auto 1fr;gap:3px 16px;font-size:15px}.keys b{font:700 17px/1.4 'Barlow Condensed',sans-serif;color:var(--y);white-space:nowrap}
+#hud{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 0 2px #17181c,0 2px 7px rgba(10,10,20,.75)}[data-s=run] #hud,[data-s=pause] #hud{display:block}
+#tl{position:absolute;left:24px;top:20px}#score{font-size:58px;transform-origin:0 50%;font-variant-numeric:tabular-nums}#tubes{display:flex;gap:7px;margin:9px 0}
+#tubes i{width:26px;height:26px;border-radius:50%;border:6px solid var(--k);outline:2px solid var(--y);outline-offset:-1px;background:transparent}#tubes i.off{opacity:.28;outline-color:#fff}
+.tag{display:inline-block;background:var(--y);color:var(--k);text-shadow:none;font:600 15px/1 Barlow,sans-serif;padding:8px 22px 8px 11px;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%)}.tag.done{background:#fff}
+#br{position:absolute;right:66px;bottom:20px;text-align:right;background:rgba(23,24,28,.72);padding:12px 16px}#kmh{font-size:76px;font-variant-numeric:tabular-nums}#br span{font-weight:600}
+#fl{width:190px;height:12px;background:rgba(255,255,255,.22);margin-top:8px}#flow{height:100%;background:var(--r);transform-origin:0 50%;transform:scaleX(0)}
+#prof{position:absolute;right:30px;top:86px;bottom:30px;width:16px;border-radius:8px;overflow:visible;background:linear-gradient(#eef3fa 0 20%,#8db53f 20% 40%,#e09a22 40% 60%,#a8487e 60% 80%,#3c6748 80%);box-shadow:0 0 0 3px rgba(23,24,28,.75)}
+#me{position:absolute;left:-9px;width:34px;height:12px;margin-top:-6px;background:var(--y);box-shadow:0 0 0 3px var(--k);border-radius:2px}
+#line{position:absolute;left:24px;bottom:20px;opacity:0;transition:opacity .2s;min-width:260px;background:rgba(23,24,28,.72);padding:10px 20px 14px}#line.on{opacity:1}
+#list{list-style:none;margin:0 0 6px;padding:0;font-weight:600}#list b{color:var(--y)}#list li:last-child{font-size:20px}
+#chain{font-size:50px}#mult{font-size:30px;color:var(--y);margin-left:8px}#fuse{height:5px;background:#fff;margin-top:5px;transform-origin:0 50%}
+#live{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:38px;color:var(--y)}
+#big{position:absolute;left:50%;top:13%;transform:translate(-50%,-14px);opacity:0;transition:.25s;text-align:center;background:var(--k);padding:13px 30px 15px;max-width:min(620px,78vw);text-shadow:none;border-bottom:7px solid var(--y)}#big.on{opacity:1;transform:translate(-50%,0)}#biga{font-size:42px}#bigb{margin-top:5px}
+.gt{position:absolute;transform:translate(-50%,-100%);text-align:center;text-shadow:none;padding:8px 14px;width:172px;font:600 14px/1.25 Barlow,sans-serif}.gt b{display:block;font:700 25px/1 'Barlow Condensed',sans-serif}#gl{background:var(--r)}#gr{background:#1f7f98}
+#pz{position:fixed;right:20px;top:20px;width:46px;height:46px;background:var(--k);color:#fff;display:none;border-radius:4px}[data-s=run] #pz{display:block}
+#touch{position:fixed;inset:auto 0 0;display:none;pointer-events:none}.touch[data-s=run] #touch{display:block}#stick{position:absolute;left:18px;bottom:26px;width:140px;height:140px;border-radius:50%;background:rgba(23,24,28,.4);border:3px solid rgba(255,255,255,.6);pointer-events:auto;touch-action:none}#nub{position:absolute;inset:38px;border-radius:50%;background:var(--y)}
+.tb{position:absolute;width:72px;height:72px;border-radius:50%;background:rgba(23,24,28,.62);color:#fff;border:3px solid var(--y);pointer-events:auto;touch-action:none;font-size:16px;padding:0}
+.touch #br{right:54px;bottom:auto;top:146px;padding:8px 10px}.touch #br span:last-child{font-size:14px}.touch #live{top:36%}.touch #kmh{font-size:46px}.touch #fl{width:110px;margin-left:auto}.touch #line{bottom:200px;left:16px}.touch .keys{display:none}.touch #prof{bottom:240px}
+.card{margin:auto;width:min(560px,100%);background:var(--k);padding:clamp(20px,4vw,36px);border-top:14px solid var(--y);display:grid;gap:14px}.card h2{font-size:44px}.card .row{display:flex;flex-wrap:wrap;gap:10px}.card .row button{background:var(--y);color:var(--k);padding:0 22px;border-radius:3px;flex:1 1 150px}.card .row button.s{background:#3a3d46;color:#fff}
+#es{font-size:88px;color:var(--y)}dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px}dt{font-size:15px;color:#c3c6cf}dd{margin:0;font:700 26px/1.1 'Barlow Condensed',sans-serif}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--k);font-size:34px;pointer-events:none}body[data-s] #load{display:none}
+@media(max-width:700px){.panel{padding:16px}.sign h1{font-size:54px}#score{font-size:42px}#tl{left:16px;top:16px;max-width:62vw}#biga{font-size:30px}#prof{right:18px}#br{right:50px}#kmh{font-size:54px}#fl{width:120px;margin-left:auto}#big{top:24%;width:86vw;max-width:86vw}.keys{font-size:14px}.gt{width:140px}.gt b{font-size:20px}}
+@media(max-height:760px){.post{gap:8px}.sign h1{font-size:58px}.post .sign{padding-block:9px}button.sign{min-height:52px;font-size:23px}.keys{padding-block:8px;font-size:14px}}
+</style></head><body>
+<canvas id="cv" aria-label="Spielfeld"></canvas><div id="load" class="d">Die Strecke wird abgesteckt …</div>
+<section id="menu" class="panel"><div class="post">
+<div class="sign"><h1>Falllinie</h1><p>Vom Gipfel bis in den See. 2,8 km, eine Linie.</p></div>
+<button class="sign red" id="go">Tagesstrecke fahren<small id="best"></small></button>
+<button class="sign" id="rand">Zufällige Strecke<small>Jede Abfahrt ein neuer Berg</small></button>
+<form class="sign wh" id="own"><input id="seed" aria-label="Streckenname oder Nummer" placeholder="Streckenname oder Nummer" maxlength="24" autocomplete="off"><button>Los</button></form>
+<div class="keys"><b>↑ ↓ / W S</b><span>Treten, bremsen. In der Luft: Front- und Backflip</span><b>← → / A D</b><span>Lenken. In der Luft: drehen</span><b>Leertaste</b><span>Halten zum Ducken, loslassen zum Abspringen</span><b>Umschalt</b><span>Driften. In der Luft mit ← →: Whip</span><b>Q, E, Q + E</b><span>Freihändig, Beine los, Steinadler</span><b>R, Esc, M</b><span>Zurück auf den Trail, Pause, Ton</span></div>
+</div></section>
+<div id="hud"><div id="tl"><div id="score" class="d">0</div><div id="tubes" role="img"></div><span class="tag" id="goal"></span></div>
+<div id="live" class="d"></div><div id="big" role="status"><div id="biga" class="d"></div><div id="bigb"></div></div>
+<div id="line"><ul id="list"></ul><span id="chain" class="d"></span><span id="mult" class="d"></span><div id="fuse"></div></div>
+<div class="gt" id="gl" hidden><b>Wagnis</b>Punkte ×2, Sturz kostet doppelt</div><div class="gt" id="gr" hidden><b>Rast</b>Ein Schlauch dazu</div>
+<div id="prof"><div id="me"></div></div>
+<div id="br"><div><span id="mode"></span></div><div><span id="kmh" class="d"></span> <span>km/h</span></div><div><span id="alt"></span> · <span id="clock"></span></div><div id="fl" title="Flow"><div id="flow"></div></div><span>Flow</span></div></div>
+<button id="pz" aria-label="Pause">II</button>
+<div id="touch"><div id="stick"><div id="nub"></div></div><button class="tb" data-t="pop" style="right:58px;bottom:24px;width:92px;height:92px">Sprung</button><button class="tb" data-t="slide" style="right:158px;bottom:26px">Drift</button><button class="tb" data-t="hands" style="right:138px;bottom:112px">Hände</button><button class="tb" data-t="feet" style="right:54px;bottom:132px">Beine</button></div>
+<section id="pause" class="panel"><div class="card"><h2>Pause</h2><div class="row"><button id="cont">Weiterfahren</button><button id="again2" class="s">Neu starten</button><button id="snd" class="s">Ton aus</button><button id="home2" class="s">Hauptmenü</button></div></div></section>
+<section id="end" class="panel"><div class="card"><h2 id="et"></h2><div><div id="es" class="d"></div><span id="en"></span></div><dl id="stats"></dl><div class="row"><button id="again">Nochmal</button><button id="home" class="s">Hauptmenü</button></div></div></section>
+<section id="fail" class="panel"><div class="card"><h2>Hier geht’s nicht weiter</h2><p id="err"></p></div></section>
+<script type="module" src="/src/main.ts"></script>
+</body></html>

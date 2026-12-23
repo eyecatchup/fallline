@@ -1,0 +1,21 @@
+{
+  "name": "falllinie",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Downhill-Bike-Spiel im Browser: WebGPU ohne Engine",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5199",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "sim": "vite build -c tools/vite.sim.js --logLevel error && node node_modules/.sim/sim.js",
+    "shot": "node tools/shot.mjs .",
+    "preview": "vite preview --port 5198"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.74",
+    "puppeteer-core": "^26.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}
